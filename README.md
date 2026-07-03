@@ -259,7 +259,89 @@ k6 run .\scripts\userGroups.js
 
 The test generates a detailed HTML report at `reportRepotUserGroup.html` showing performance for each group separately.
 
-## Common beginner mistakes
+## Traffic Distribution - Realistic Load Testing
+
+A **traffic distribution** script simulates how real users actually behave on a website by sending more traffic to popular pages and less traffic to less-visited pages. Instead of testing each page equally, you can specify that 60% of users visit the home page, 20% visit news, and 20% visit blogs.
+
+### Why traffic distribution matters
+
+Real websites have different visit patterns:
+- **Home page**: Gets the most traffic (users land here first)
+- **Content pages**: Get moderate traffic (users navigate to specific sections)
+- **Niche pages**: Get less traffic (fewer users interested in specific content)
+
+Testing with equal traffic to all pages is unrealistic. By using traffic distribution, you test how the application performs under realistic usage patterns.
+
+#### Example: Distribution across pages
+
+The [scripts/trafficDistribution.js](scripts/trafficDistribution.js) script demonstrates this approach:
+
+```javascript
+const trafficDistribution = {
+    home: 0.6,  // 60% of traffic to the home page
+    news: 0.2,  // 20% of traffic to the news page
+    blogs: 0.2, // 20% of traffic to the blogs page
+};
+```
+
+**How it works:**
+
+1. The script generates a random number between 0 and 1
+2. Based on that number, it directs each virtual user to a specific page
+3. Each user follows only ONE of these paths (not all three like in userGroups.js)
+4. Over many iterations, the traffic distribution matches the specified percentages
+
+```javascript
+export default function () {
+    const randomValue = Math.random();
+    
+    if (randomValue < trafficDistribution.home) {
+        // 60% of traffic goes here
+        group('Open Home Page', function () {
+            const response = http.get(BASE_URL);
+            check(response, {
+                'status is 200': (r) => r.status === 200,
+            });
+        });
+    }
+    else if (randomValue < trafficDistribution.home + trafficDistribution.news) {
+        // 20% of traffic goes here
+        group('Open News Page', function () {
+            const response = http.get(`${BASE_URL}/news.php`);
+            check(response, {
+                'News loaded': (r) => r.status === 200,
+            });
+        });
+    }
+    else {
+        // 20% of traffic goes here
+        group('Open Blogs Page', function () {
+            const response = http.get(`${BASE_URL}/blog/`);
+            check(response, {
+                'Blogs loaded': (r) => r.status === 200,
+            });
+        });
+    }
+}
+```
+
+#### Running the traffic distribution test
+
+```powershell
+k6 run .\scripts\trafficDistribution.js
+```
+
+The test generates a report at `reportReportTrafficDistribution.html` showing metrics separately for each page, reflecting how traffic was distributed during the test.
+
+#### Key differences from userGroups.js
+
+| Feature | userGroups.js | trafficDistribution.js |
+|---------|---------------|----------------------|
+| User flow | Each user visits ALL pages sequentially | Each user visits ONE random page |
+| Use case | Test a complete user journey | Test realistic website traffic patterns |
+| Example | User journey: home → news → blogs | Random visitor: 60% go to home, 20% to news, 20% to blogs |
+
+The test generates a detailed HTML report at `reportRepotUserGroup.html` showing performance for each group separately.
 
 Here are a few mistakes new learners often make:
 
