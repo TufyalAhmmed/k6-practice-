@@ -169,6 +169,96 @@ Example:
 k6 run -e BASE_URL=https://test.k6.io .\scripts\first_k6_script.js
 ```
 
+### Groups - Organizing test scenarios
+
+A **group** is a way to organize and label different parts of your test. It helps you:
+
+- **Separate different user flows**: Instead of testing one endpoint, you can test multiple pages or features within a single test.
+- **Track performance separately**: Each group gets its own performance metrics in the report.
+- **Identify bottlenecks**: You can see which specific part of your application is slow.
+- **Make reports readable**: Groups appear as sections in the test report, making it easy to understand what was tested.
+
+Think of groups like chapters in a book. Instead of reading one long story (one endpoint), you can divide the story into chapters (different pages or features), and measure how long each chapter takes.
+
+#### Example: Testing multiple pages
+
+The [scripts/userGroups.js](scripts/userGroups.js) script demonstrates groups in action:
+
+```javascript
+import { group } from 'k6';
+
+export default function () {
+    group('Open Home Page', function () {
+        const response = http.get(BASE_URL);
+        check(response, {
+            'status is 200': (r) => r.status === 200,
+        });
+    });
+
+    sleep(1);
+
+    group('Open News Page', function () {
+        const response = http.get(`${BASE_URL}/news.php`);
+        check(response, {
+            'News loaded': (r) => r.status === 200,
+        });
+    });
+
+    sleep(1);
+
+    group('Open Blogs Page', function () {
+        const response = http.get(`${BASE_URL}/blog/`);
+        check(response, {
+            'Blogs loaded': (r) => r.status === 200,
+        });
+    });
+
+    sleep(1);
+}
+```
+
+**What this script does:**
+1. Each virtual user opens the home page (group 1)
+2. Waits 1 second (realistic pacing)
+3. Opens the news page (group 2)
+4. Waits 1 second
+5. Opens the blogs page (group 3)
+6. Waits 1 second
+7. Repeats this entire flow for the duration of the test
+
+#### How groups appear in reports
+
+When you run this script, the test report shows metrics **grouped by section**:
+
+```
+📊 Test Report
+│
+├── Group - Open Home Page
+│   ├── Requests: 41
+│   ├── Checks: status is 200 ✓ 100%
+│   └── Response time: avg 150ms
+│
+├── Group - Open News Page
+│   ├── Requests: 41
+│   ├── Checks: News loaded ✓ 100%
+│   └── Response time: avg 160ms
+│
+└── Group - Open Blogs Page
+    ├── Requests: 41
+    ├── Checks: Blogs loaded ✓ 100%
+    └── Response time: avg 155ms
+```
+
+This makes it easy to see that the home page responds in 150ms, news page in 160ms, and blogs page in 155ms.
+
+#### Running the multi-group test
+
+```powershell
+k6 run .\scripts\userGroups.js
+```
+
+The test generates a detailed HTML report at `reportRepotUserGroup.html` showing performance for each group separately.
+
 ## Common beginner mistakes
 
 Here are a few mistakes new learners often make:
