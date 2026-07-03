@@ -30,6 +30,7 @@ Why developers and testers use it:
 This project is intentionally simple.
 
 - [scripts/first_k6_script.js](scripts/first_k6_script.js) is your first k6 script.
+- [.github/INSTRUCTIONS.md](.github/INSTRUCTIONS.md) contains detailed documentation about each script.
 - The goal is to learn the basics of request testing, pacing, assertions, and thresholds.
 
 ## Your first steps
